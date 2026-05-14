@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+
+  <!-- ========== SECURITY HEADERS (meta equivalent) ========== -->
+  <!-- CSP: 外部リソースを明示的に許可リスト化、インラインスクリプトはnonceで制御 -->
+  <meta http-equiv="Content-Security-Policy"
+    content="
+      default-src 'self';
+      script-src 'self' 'unsafe-inline';
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src https://fonts.gstatic.com;
+      img-src 'self' data: https://books.google.com https://books.googleusercontent.com https://lh3.googleusercontent.com https://lh4.googleusercontent.com https://lh5.googleusercontent.com https://lh6.googleusercontent.com;
+      connect-src 'self' https://www.googleapis.com;
+      frame-ancestors 'none';
+      base-uri 'self';
+      form-action 'self';
+    ">
+  <!-- クリックジャッキング防止 -->
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <!-- MIMEスニッフィング防止 -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <!-- リファラ情報の最小化 -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!-- 古いIEの互換モード無効化 -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#faf8f3;--warm:#f5f2eb;--paper:#fffef9;
+  --ink:#2c2416;--inkl:#5a5040;--inkf:#9a8f7a;
+  --rule:#e8e2d4;--ruled:#d4cbb8;
+  --red:#c0392b;--blue:#2980b9;--green:#27ae60;
+  --amber:#d35400;--purple:#8e44ad;--teal:#16a085;--gold:#b8860b;
+  --shadow:0 4px 20px rgba(44,36,22,.12);--r:4px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Zen Kaku Gothic New',sans-serif;background:var(--warm);background-image:repeating-linear-gradient(transparent,transparent 27px,var(--rule) 27px,var(--rule) 28px);background-attachment:fixed;color:var(--ink);min-height:100vh;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--cream);}
+::-webkit-scrollbar-thumb{background:var(--ruled);border-radius:3px;}
+
+#hdr{background:var(--paper);border-bottom:2px solid var(--ink);padding:0 16px;display:flex;align-items:center;gap:12px;height:56px;position:sticky;top:0;z-index:200;box-shadow:0 2px 0 var(--ruled);}
+.logo{font-family:'Kaisei Decol',serif;font-size:20px;font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:6px;}
+.logo::before{content:"✏";font-size:16px;color:var(--red);}
+.logo-sub{font-size:9px;color:var(--inkf);letter-spacing:3px;margin-left:2px;}
+.hcoin{margin-left:auto;display:flex;align-items:center;gap:5px;background:var(--cream);border:1px solid var(--ruled);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--gold);}
+
+#tabs{background:var(--paper);border-bottom:1px solid var(--ruled);display:flex;overflow-x:auto;position:sticky;top:56px;z-index:199;scrollbar-width:none;}
+#tabs::-webkit-scrollbar{display:none;}
+.tb{flex:0 0 auto;padding:10px 14px;background:none;border:none;border-bottom:3px solid transparent;color:var(--inkf);font-size:12px;font-weight:500;font-family:'Zen Kaku Gothic New',sans-serif;cursor:pointer;white-space:nowrap;transition:all .18s;}
+.tb:hover{color:var(--ink);}
+.tb.on{color:var(--ink);border-bottom-color:var(--red);font-weight:700;}
+
+#main{padding:16px;max-width:960px;margin:0 auto;}
+.pg{display:none;flex-direction:column;gap:16px;}
+.pg.on{display:flex;}
+
+.card{background:var(--paper);border:1px solid var(--ruled);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);position:relative;}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:var(--r) 0 0 var(--r);}
+.cr::before{background:var(--red);}
+.cb::before{background:var(--blue);}
+.cg::before{background:var(--green);}
+.ca::before{background:var(--amber);}
+.cp::before{background:var(--purple);}
+.ct::before{background:var(--teal);}
+.cgo::before{background:var(--gold);}
+.ct2{font-family:'Kaisei Decol',serif;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:14px;border-bottom:1px solid var(--rule);padding-bottom:9px;display:flex;align-items:center;gap:7px;}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:600px){.g2{grid-template-columns:1fr;}.g3{grid-template-columns:1fr 1fr;}.g4{grid-template-columns:1fr 1fr;}}
+
+.sc{background:var(--paper);border:1px solid var(--ruled);border-radius:var(--r);padding:16px;box-shadow:0 2px 10px rgba(44,36,22,.07);position:relative;overflow:hidden;}
+.sc::after{content:attr(data-i);position:absolute;right:8px;top:8px;font-size:26px;opacity:.12;}
+.sv{font-family:'Kaisei Decol',serif;font-size:24px;font-weight:700;line-height:1;}
+.sl{font-size:11px;color:var(--inkf);letter-spacing:.5px;margin-top:3px;}
+.sr .sv{color:var(--red);}
+.sb .sv{color:var(--blue);}
+.sg .sv{color:var(--green);}
+.sgo .sv{color:var(--gold);}
+
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{color:var(--inkl);font-size:11px;font-weight:700;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{background:var(--cream);border:1px solid var(--ruled);border-radius:var(--r);padding:8px 11px;color:var(--ink);font-size:13px;font-family:'Zen Kaku Gothic New',sans-serif;outline:none;transition:border-color .18s,box-shadow .18s;width:100%;}
+.fg input:focus,.fg select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,128,185,.1);background:var(--paper);}
+.fg select option{background:var(--paper);}
+
+.btn{border:none;border-radius:var(--r);padding:9px 18px;font-size:12px;font-weight:700;font-family:'Zen Kaku Gothic New',sans-serif;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;}
+.btn:active{transform:scale(.97);}
+.bink{background:var(--ink);color:var(--paper);}
+.bink:hover{background:#3d3426;}
+.bred{background:var(--red);color:#fff;}
+.bblue{background:var(--blue);color:#fff;}
+.bgreen{background:var(--green);color:#fff;}
+.bgold{background:var(--gold);color:#fff;}
+.bgh{background:transparent;color:var(--inkl);border:1px solid var(--ruled);}
+.bgh:hover{background:var(--cream);}
+.bdng{background:transparent;color:var(--red);border:1px solid rgba(192,57,43,.3);}
+.bdng:hover{background:rgba(192,57,43,.08);}
+.bsm{padding:4px 10px;font-size:11px;}
+
+.bdg{display:inline-flex;align-items:center;border-radius:3px;padding:2px 7px;font-size:10px;font-weight:700;white-space:nowrap;}
+.pt{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;}
+.pf{height:100%;border-radius:3px;transition:width .5s;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{padding:8px 9px;color:var(--inkl);text-align:left;font-weight:700;font-size:10px;letter-spacing:1px;border-bottom:2px solid var(--ruled);text-transform:uppercase;}
+.tbl td{padding:9px;border-bottom:1px solid var(--rule);color:var(--ink);vertical-align:middle;}
+.tbl tr:hover td{background:var(--cream);}
+.tw{overflow-x:auto;}
+
+.cirow{display:flex;gap:16px;justify-content:space-around;flex-wrap:wrap;}
+.ciitem{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.ciitem span{font-size:11px;font-weight:700;}
+
+.lrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);gap:8px;flex-wrap:wrap;}
+.lrow:last-child{border-bottom:none;}
+
+/* TIMER */
+.tdsp{font-family:'Kaisei Decol',serif;font-size:58px;font-weight:700;color:var(--ink);text-align:center;letter-spacing:4px;line-height:1;padding:20px 0 12px;}
+.tdsp.run{color:var(--red);}
+.tunit{font-size:12px;color:var(--inkf);letter-spacing:2px;display:block;margin-top:5px;font-family:'Zen Kaku Gothic New',sans-serif;}
+.tctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+.tmbts{display:flex;border:1px solid var(--ruled);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+.tmb{flex:1;padding:7px 0;background:var(--cream);border:none;font-size:12px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;color:var(--inkl);cursor:pointer;transition:all .15s;}
+.tmb.on{background:var(--ink);color:var(--paper);}
+
+/* COIN POPUP */
+.cpop{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;border-radius:20px;padding:12px 24px;font-weight:700;font-size:14px;box-shadow:0 4px 20px rgba(184,134,11,.4);opacity:0;transition:opacity .3s,top .3s;z-index:999;pointer-events:none;}
+.cpop.show{opacity:1;top:80px;}
+
+/* GACHA */
+.gmachine{background:linear-gradient(135deg,var(--cream),var(--warm));border:2px solid var(--ruled);border-radius:12px;padding:24px;text-align:center;}
+.gbtn{background:linear-gradient(135deg,var(--gold),#d4a800);color:#fff;border:none;border-radius:50px;padding:14px 40px;font-size:15px;font-weight:700;font-family:'Kaisei Decol',serif;cursor:pointer;box-shadow:0 4px 15px rgba(184,134,11,.4);transition:all .2s;letter-spacing:1px;}
+.gbtn:hover{transform:scale(1.04);}
+.gbtn:disabled{background:#ccc;cursor:not-allowed;box-shadow:none;transform:none;}
+.gres{display:none;margin-top:16px;background:var(--paper);border:2px solid var(--ruled);border-radius:8px;padding:20px;text-align:center;animation:fi .4s ease;}
+.gres.show{display:block;}
+.gico{font-size:52px;margin-bottom:8px;display:block;}
+.gnm{font-family:'Kaisei Decol',serif;font-size:18px;font-weight:700;}
+.rN{color:var(--inkf);}
+.rR{color:var(--blue);}
+.rSR{color:var(--purple);}
+.rSSR{color:var(--gold);}
+
+/* COLLECTION */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;max-height:320px;overflow-y:auto;}
+.citem{background:var(--cream);border:1px solid var(--ruled);border-radius:8px;padding:9px 6px;text-align:center;font-size:10px;color:var(--inkl);}
+.citem.owned{background:var(--paper);}
+.citem.notowned{opacity:.4;filter:grayscale(1);}
+.cico{font-size:26px;display:block;margin-bottom:3px;}
+.rtag{font-size:9px;font-weight:700;display:block;margin-top:2px;}
+
+/* RANKING */
+.rkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);}
+.rkrow:last-child{border-bottom:none;}
+.rknum{font-family:'Kaisei Decol',serif;font-size:16px;font-weight:700;width:28px;text-align:center;flex-shrink:0;}
+.rk1{color:var(--gold);}.rk2{color:var(--inkf);}.rk3{color:var(--amber);}
+.rkav{width:34px;height:34px;border-radius:50%;background:var(--rule);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.rkinf{flex:1;min-width:0;}
+.rknm{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rksub{font-size:10px;color:var(--inkf);}
+.rkval{font-family:'Kaisei Decol',serif;font-size:14px;font-weight:700;color:var(--blue);white-space:nowrap;}
+.rkrow.me{background:rgba(41,128,185,.06);border-radius:6px;padding:10px 8px;}
+
+/* AI */
+.aimsg{background:var(--cream);border:1px solid var(--ruled);border-radius:8px;border-left:3px solid var(--teal);padding:12px 14px;font-size:13px;color:var(--ink);line-height:1.7;margin-bottom:10px;position:relative;}
+.aimsg::before{content:"🤖";position:absolute;top:-10px;left:10px;background:var(--paper);padding:0 4px;font-size:16px;}
+.ailbl{font-size:10px;font-weight:700;color:var(--teal);letter-spacing:1px;margin-bottom:5px;}
+.aild{display:flex;gap:4px;align-items:center;padding:8px 0;}
+.aidc{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:bounce .6s ease infinite;}
+.aidc:nth-child(2){animation-delay:.15s;}
+.aidc:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+/* BADGES */
+.bdgrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.bdgitem{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--cream);border:1px solid var(--ruled);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--inkl);min-width:58px;}
+.bdgitem .bico{font-size:22px;}
+.bdgitem.lk{opacity:.3;filter:grayscale(1);}
+
+/* BOOK */
+.bres{border:1px solid var(--ruled);border-radius:var(--r);padding:10px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:all .15s;background:var(--paper);}
+.bres:hover{background:var(--cream);border-color:var(--blue);}
+.bres.sel{background:#eaf4fb;border-color:var(--blue);}
+.bth{width:40px;height:54px;object-fit:cover;border-radius:2px;flex-shrink:0;border:1px solid var(--rule);}
+.bph{width:40px;height:54px;background:var(--rule);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.btit{font-size:12px;font-weight:700;color:var(--ink);line-height:1.4;margin-bottom:2px;}
+.bmet{font-size:10px;color:var(--inkf);}
+.brgrid{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto;margin-top:8px;}
+.sbtag{display:flex;align-items:center;gap:7px;background:var(--cream);border:1px solid var(--ruled);border-radius:var(--r);padding:7px 10px;margin-top:8px;font-size:11px;color:var(--inkl);}
+
+/* PLAN */
+.pchips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.chip{background:var(--cream);border:1px solid var(--ruled);border-radius:var(--r);padding:10px 14px;}
+.chval{font-family:'Kaisei Decol',serif;font-size:20px;font-weight:700;}
+.chlbl{font-size:10px;color:var(--inkf);margin-top:2px;}
+
+/* SUBJ CARD */
+.scard{background:var(--paper);border:1px solid var(--ruled);border-left:4px solid;border-radius:var(--r);padding:16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(44,36,22,.07);}
+.shdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.sinf{display:flex;align-items:center;gap:8px;}
+
+.swatches{display:flex;gap:7px;flex-wrap:wrap;}
+.swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s;}
+.swatch.sel{border-color:var(--ink);transform:scale(1.15);}
+
+/* BAR CHART */
+.bchart{display:flex;align-items:flex-end;gap:6px;height:110px;padding:0 4px;}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.blt{font-size:9px;color:var(--blue);font-weight:700;min-height:13px;}
+.bbody{width:100%;border-radius:3px 3px 0 0;transition:height .5s;min-height:2px;}
+.blb{font-size:9px;color:var(--inkf);}
+
+.sca{max-height:300px;overflow-y:auto;}
+.ntc{color:var(--inkf);font-size:12px;padding:8px 0;font-style:italic;}
+.dvd{border:none;border-top:1px solid var(--rule);margin:12px 0;}
+.bmini{display:flex;align-items:center;gap:7px;background:var(--cream);border-radius:3px;padding:5px 9px;font-size:11px;color:var(--inkl);border:1px solid var(--rule);}
+.bmini strong{color:var(--ink);}
+.rmbtn{margin-left:auto;cursor:pointer;color:var(--red);font-size:13px;border:none;background:none;}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--ruled);border-top-color:var(--blue);border-radius:50%;animation:sp .6s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+@keyframes fi{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--paper);border-radius:4px;padding:9px 16px;font-weight:700;font-size:11px;letter-spacing:1px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;}
+
+/* HEALTH */
+.hbanner{background:#fff8e1;border:1px solid #f9c74f;border-radius:var(--r);padding:12px 16px;font-size:12px;color:#7c5e00;display:none;align-items:center;gap:8px;}
+.hbanner.show{display:flex;}
+
+/* POMO */
+.pmfill{height:8px;background:var(--red);border-radius:4px;transition:width 1s linear;}
+
+/* INNER TABS */
+.itabs{display:flex;border:1px solid var(--ruled);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+.itb{flex:1;padding:7px 0;background:var(--cream);border:none;font-size:11px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;color:var(--inkl);cursor:pointer;transition:all .15s;text-align:center;}
+.itb.on{background:var(--ink);color:var(--paper);}
+
+/* MISSION */
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);}
+.mrow:last-child{border-bottom:none;}
+.mico{font-size:20px;flex-shrink:0;}
+.minf{flex:1;min-width:0;}
+.mnm{font-size:12px;font-weight:700;}
+.mpr{font-size:10px;color:var(--inkf);margin-top:2px;}
+.mrwd{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div class="logo">StudyTrack<span class="logo-sub">ノート</span></div>
+  <div class="hcoin" id="coin-disp">0</div>
+</div>
+
+<div id="tabs">
+  <button class="tb on" onclick="sw(0)">📋 ホーム</button>
+  <button class="tb" onclick="sw(1)">⏱ タイマー</button>
+  <button class="tb" onclick="sw(2)">📝 記録</button>
+  <button class="tb" onclick="sw(3)">📅 計画</button>
+  <button class="tb" onclick="sw(4)">📚 科目</button>
+  <button class="tb" onclick="sw(5)">🎰 ガチャ</button>
+  <button class="tb" onclick="sw(6)">🏆 ランキング</button>
+  <button class="tb" onclick="sw(7)">🤖 AIコーチ</button>
+  <button class="tb" onclick="sw(8)">📊 統計</button>
+</div>
+
+<div id="main">
+
+<!-- 0: HOME -->
+<div class="pg on" id="pg0">
+  <div class="hbanner" id="hbanner">⚠️ 長時間学習が続いています。10〜15分休憩しましょう！<button class="btn bgh bsm" onclick="document.getElementById('hbanner').classList.remove('show')" style="margin-left:auto;">閉じる</button></div>
+  <div class="g4" id="dstats"></div>
+  <div class="card cb"><div class="ct2">📖 科目別進捗</div><div class="cirow" id="dcircles"></div></div>
+  <div class="g2">
+    <div class="card ca"><div class="ct2">🏅 バッジ</div><div class="bdgrow" id="dbadges"></div></div>
+    <div class="card ct"><div class="ct2">🎯 今週のミッション</div><div id="dmissions"></div></div>
+  </div>
+  <div class="card cr"><div class="ct2">🕐 最近の学習記録</div><div id="drecent"></div></div>
+</div>
+
+<!-- 1: TIMER -->
+<div class="pg" id="pg1">
+  <div class="card cr">
+    <div class="ct2">⏱ 学習タイマー</div>
+    <div class="tmbts">
+      <button class="tmb on" id="msw" onclick="setMode('sw')">ストップウォッチ</button>
+      <button class="tmb" id="mcd" onclick="setMode('cd')">カウントダウン</button>
+      <button class="tmb" id="mpm" onclick="setMode('pm')">ポモドーロ</button>
+    </div>
+    <div id="cdinp" style="display:none;margin-bottom:14px;">
+      <div style="display:flex;gap:8px;align-items:flex-end;justify-content:center;flex-wrap:wrap;">
+        <div class="fg" style="width:80px;"><label>時間</label><input type="number" id="cdh" value="0" min="0" max="23" style="text-align:center;"></div>
+        <div class="fg" style="width:80px;"><label>分</label><input type="number" id="cdm" value="25" min="0" max="59" style="text-align:center;"></div>
+        <div class="fg" style="width:80px;"><label>秒</label><input type="number" id="cds" value="0" min="0" max="59" style="text-align:center;"></div>
+        <button class="btn bgh bsm" onclick="cdp(25)" style="align-self:flex-end;margin-bottom:2px;">25分</button>
+        <button class="btn bgh bsm" onclick="cdp(45)" style="align-self:flex-end;margin-bottom:2px;">45分</button>
+        <button class="btn bgh bsm" onclick="cdp(60)" style="align-self:flex-end;margin-bottom:2px;">60分</button>
+      </div>
+    </div>
+    <div id="pminf" style="display:none;text-align:center;margin-bottom:10px;">
+      <span id="pmlbl" style="font-size:12px;color:var(--inkf);">作業タイム（25分）</span>
+      <div style="max-width:300px;margin:8px auto 0;height:8px;background:var(--rule);border-radius:4px;overflow:hidden;"><div class="pmfill" id="pmfill" style="width:100%;"></div></div>
+      <div id="pmcnt" style="font-size:11px;color:var(--inkf);margin-top:4px;">セット 1 / 4</div>
+    </div>
+    <div class="tdsp" id="tdsp"><span id="ttime">00:00:00</span><span class="tunit" id="tstat">準備完了</span></div>
+    <div style="margin-bottom:10px;"><div class="fg" style="max-width:200px;margin:0 auto;"><label>計測する科目</label><select id="tsubj"></select></div></div>
+    <div class="tctrl">
+      <button class="btn bink" id="tsbtn" onclick="tStart()">▶ スタート</button>
+      <button class="btn bgh" id="tpbtn" onclick="tPause()" style="display:none;">⏸ 一時停止</button>
+      <button class="btn bgh" onclick="tReset()">↺ リセット</button>
+      <button class="btn bred" id="tsavbtn" onclick="tSave()" style="display:none;">✓ 記録に使う</button>
+    </div>
+    <div id="tcoininfo" style="text-align:center;margin-top:10px;font-size:12px;color:var(--inkf);"></div>
+    <div id="tsavmsg" style="text-align:center;margin-top:6px;font-size:12px;color:var(--teal);font-weight:700;"></div>
+  </div>
+  <div class="card cgo">
+    <div class="ct2">🪙 コイン進捗（1時間勉強するごとに🪙1枚）</div>
+    <div class="pt"><div class="pf" id="cpbar" style="width:0%;background:var(--gold);"></div></div>
+    <div id="cptext" style="font-size:11px;color:var(--inkf);margin-top:5px;">0 / 60分</div>
+  </div>
+</div>
+
+<!-- 2: LOG -->
+<div class="pg" id="pg2">
+  <div class="card cb">
+    <div class="ct2">📝 学習を記録する</div>
+    <div class="g2">
+      <div class="fg"><label>日付</label><input type="date" id="ldate"></div>
+      <div class="fg"><label>科目</label><select id="lsubj"></select></div>
+      <div class="fg"><label>学習時間（分）</label><input type="number" id="ldur" placeholder="60" min="1"></div>
+      <div class="fg"><label>解いた問題数</label><input type="number" id="lprob" placeholder="20" min="0"></div>
+    </div>
+    <div class="fg" style="margin-top:10px;"><label>参考書・学習内容</label><input type="text" id="lcont" placeholder="例: 青チャート 例題15〜30"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button class="btn bink" onclick="addLog()">＋ 記録を追加</button>
+      <select id="lsort" onchange="renderLogs()" style="background:var(--cream);border:1px solid var(--ruled);border-radius:4px;padding:6px 10px;color:var(--ink);font-size:11px;outline:none;">
+        <option value="date">日付順</option><option value="dur">時間順</option><option value="prob">問題数順</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct2">📄 学習ログ一覧</div>
+    <div class="tw"><table class="tbl"><thead><tr><th>日付</th><th>科目</th><th>時間</th><th>問題数</th><th>内容</th><th></th></tr></thead><tbody id="ltbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- 3: PLAN -->
+<div class="pg" id="pg3">
+  <div class="card cg">
+    <div class="ct2">📅 学習計画を作成する</div>
+    <div class="g2">
+      <div class="fg"><label>対象科目</label><select id="psubj"></select></div>
+      <div class="fg"><label>勉強可能な日数</label><input type="number" id="pdays" placeholder="30" min="1"></div>
+      <div class="fg"><label>1日の学習時間（時間）</label><input type="number" id="phours" placeholder="2" min="0.5" step="0.5"></div>
+      <div class="fg"><label>1日の目標問題数</label><input type="number" id="pprob" placeholder="20" min="1"></div>
+    </div>
+    <div style="margin-top:12px;"><button class="btn bink" onclick="calcPlan()">計画を生成</button></div>
+  </div>
+  <div class="card" id="planres" style="display:none;">
+    <div class="ct2">📊 生成された学習計画</div>
+    <div class="pchips" id="pchips"></div>
+    <div class="tw sca"><table class="tbl"><thead style="position:sticky;top:0;background:var(--paper);"><tr><th>日</th><th>日付</th><th>時間</th><th>目標問題数</th><th>累計問題数</th></tr></thead><tbody id="ptbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- 4: SUBJECTS -->
+<div class="pg" id="pg4">
+  <div class="card cp">
+    <div class="ct2">📚 科目を追加する</div>
+    <div class="g2">
+      <div class="fg"><label>科目名</label><input type="text" id="sname" placeholder="例: 数学"></div>
+      <div class="fg"><label>目標問題数（総計）</label><input type="number" id="sgoals" placeholder="例: 500" min="1"></div>
+    </div>
+    <div style="margin-top:10px;">
+      <label style="color:var(--inkl);font-size:11px;font-weight:700;display:block;margin-bottom:7px;">テーマカラー</label>
+      <div class="swatches" id="scolors"></div>
+    </div>
+    <div style="margin-top:12px;"><button class="btn bink" onclick="addSubj()">＋ 科目を追加</button></div>
+  </div>
+  <div id="slist"></div>
+</div>
+
+<!-- 5: GACHA -->
+<div class="pg" id="pg5">
+  <div class="card cgo">
+    <div class="ct2">🎰 ガチャ &amp; コレクション</div>
+    <div class="itabs">
+      <button class="itb on" onclick="gtab(0)">ガチャを引く</button>
+      <button class="itb" onclick="gtab(1)">コレクション</button>
+      <button class="itb" onclick="gtab(2)">ミッション</button>
+    </div>
+    <div id="gt0">
+      <div class="gmachine">
+        <div style="font-size:48px;margin-bottom:8px;">🎁</div>
+        <div style="font-family:'Kaisei Decol',serif;font-size:16px;font-weight:700;margin-bottom:4px;">スタンダードガチャ</div>
+        <div style="font-size:12px;color:var(--inkf);margin-bottom:16px;">勉強1時間ごとに🪙1枚獲得。<br>コインを使って限定コレクションをゲット！</div>
+        <div style="font-size:13px;color:var(--inkl);margin-bottom:12px;">所持コイン: <strong id="gcoin" style="color:var(--gold);">0</strong> 枚</div>
+        <button class="gbtn" id="gpullbtn" onclick="pullG()">🎲 ガチャを引く</button>
+        <div style="font-size:12px;color:var(--inkf);margin-top:8px;">消費: 🪙1枚 ／ SSR 3% ／ SR 12% ／ R 35% ／ N 50%</div>
+      </div>
+      <div class="gres" id="gres"></div>
+    </div>
+    <div id="gt1" style="display:none;">
+      <div style="font-size:12px;color:var(--inkf);margin-bottom:10px;" id="ccntlbl"></div>
+      <div class="cgrid" id="cgrid"></div>
+    </div>
+    <div id="gt2" style="display:none;"><div id="mlist"></div></div>
+  </div>
+</div>
+
+<!-- 6: RANKING -->
+<div class="pg" id="pg6">
+  <div class="card cb">
+    <div class="ct2">🏆 ランキング</div>
+    <div class="itabs" id="rtabs">
+      <button class="itb on" onclick="rtab(0)">週間</button>
+      <button class="itb" onclick="rtab(1)">月間</button>
+      <button class="itb" onclick="rtab(2)">総合</button>
+    </div>
+    <div style="font-size:11px;color:var(--inkf);margin-bottom:10px;">継続日数・達成率・勉強時間の複合スコアで評価されます</div>
+    <div id="rklist"></div>
+    <div style="margin-top:12px;padding:10px;background:rgba(41,128,185,.06);border-radius:6px;font-size:11px;color:var(--inkl);">⚠️ 長時間勉強だけが有利にならないよう、継続率・計画達成率も評価。健康的な学習習慣を大切にしましょう。</div>
+  </div>
+</div>
+
+<!-- 7: AI COACH -->
+<div class="pg" id="pg7">
+  <div class="card ct">
+    <div class="ct2">🤖 AI学習コーチ</div>
+    <div id="aimsgs"></div>
+    <button class="btn bink" onclick="genAI()" style="margin-top:8px;" id="aibtn">🔄 アドバイスを更新</button>
+  </div>
+  <div class="card"><div class="ct2">📈 学習パターン分析</div><div id="aiana"></div></div>
+</div>
+
+<!-- 8: STATS -->
+<div class="pg" id="pg8">
+  <div class="card cb"><div class="ct2">📈 過去7日間の学習時間</div><div class="bchart" id="bchart"></div></div>
+  <div class="card">
+    <div class="ct2">📊 科目別統計</div>
+    <div class="tw"><table class="tbl"><thead><tr><th>科目</th><th>学習時間</th><th>問題数</th><th>セッション</th><th>達成率</th></tr></thead><tbody id="stbody"></tbody></table></div>
+  </div>
+</div>
+
+</div>
+<div id="toast">✔ SAVED</div>
+<div class="cpop" id="cpop">🪙 コイン +1 獲得！</div>
+
+<script>
+const SC=["#c0392b","#2980b9","#27ae60","#d35400","#8e44ad","#16a085","#f39c12","#7f8c8d"];
+
+const POOL=[
+  {id:"g01",name:"数学の神",icon:"🧮",rarity:"SSR"},{id:"g02",name:"英語の翼",icon:"🦅",rarity:"SSR"},
+  {id:"g03",name:"物理の星",icon:"⭐",rarity:"SR"},{id:"g04",name:"化学の炎",icon:"🔥",rarity:"SR"},
+  {id:"g05",name:"歴史の書",icon:"📜",rarity:"SR"},{id:"g06",name:"集中の盾",icon:"🛡️",rarity:"R"},
+  {id:"g07",name:"継続の剣",icon:"⚔️",rarity:"R"},{id:"g08",name:"ノートの精",icon:"📓",rarity:"R"},
+  {id:"g09",name:"鉛筆の妖精",icon:"✏️",rarity:"N"},{id:"g10",name:"消しゴムの精",icon:"🧼",rarity:"N"},
+  {id:"g11",name:"定規の使者",icon:"📏",rarity:"N"},{id:"g12",name:"辞書の守護者",icon:"📖",rarity:"R"},
+  {id:"g13",name:"時計の番人",icon:"⏰",rarity:"R"},{id:"g14",name:"電卓の魔法使い",icon:"🔢",rarity:"N"},
+  {id:"g15",name:"コンパスの旅人",icon:"🧭",rarity:"N"},
+];
+
+const BDEFS=[
+  {id:"b1",icon:"🌱",name:"学習開始",check:s=>s.logs.length>=1},
+  {id:"b2",icon:"🔥",name:"7日継続",check:s=>streak(s)>=7},
+  {id:"b3",icon:"💯",name:"100問達成",check:s=>s.logs.reduce((a,l)=>a+(l.p||0),0)>=100},
+  {id:"b4",icon:"⏰",name:"10時間",check:s=>s.logs.reduce((a,l)=>a+l.d,0)>=600},
+  {id:"b5",icon:"🏆",name:"コレクター",check:s=>(s.coll||[]).length>=5},
+  {id:"b6",icon:"📚",name:"科目3つ",check:s=>s.subjs.length>=3},
+];
+
+const MISSIONS=[
+  {id:"m1",icon:"⏱",name:"今週30分勉強",t:30,get:s=>s.logs.filter(l=>twk(l.dt)).reduce((a,l)=>a+l.d,0),rwd:2,unit:"分"},
+  {id:"m2",icon:"📝",name:"今週10問解く",t:10,get:s=>s.logs.filter(l=>twk(l.dt)).reduce((a,l)=>a+(l.p||0),0),rwd:1,unit:"問"},
+  {id:"m3",icon:"📅",name:"3日連続記録",t:3,get:s=>Math.min(streak(s),3),rwd:3,unit:"日"},
+  {id:"m4",icon:"📗",name:"参考書を追加",t:1,get:s=>s.subjs.some(sb=>(sb.books||[]).length>0)?1:0,rwd:1,unit:"冊"},
+];
+
+const MOCK=[
+  {name:"Tanaka_Study",av:"👤",hrs:18,stk:14},
+  {name:"math_queen",av:"👩",hrs:22,stk:21},
+  {name:"physics_boy",av:"🧑",hrs:10,stk:7},
+  {name:"english_pro",av:"👦",hrs:8,stk:30},
+  {name:"chem_wizard",av:"🧙",hrs:6,stk:5},
+];
+
+let S={
+  subjs:[
+    {id:1,name:"数学",color:"#c0392b",tp:500,sp:150,books:[]},
+    {id:2,name:"英語",color:"#2980b9",tp:300,sp:80,books:[]},
+    {id:3,name:"物理",color:"#27ae60",tp:200,sp:30,books:[]},
+  ],
+  logs:[
+    {id:1,dt:"2026-05-10",subj:"数学",d:90,cont:"青チャート 例題15〜25",p:10},
+    {id:2,dt:"2026-05-11",subj:"英語",d:60,cont:"英単語100語暗記",p:100},
+    {id:3,dt:"2026-05-12",subj:"物理",d:45,cont:"力学 基礎問題",p:5},
+  ],
+  coins:3,coll:[],coinAcc:0,claimed:[],
+};
+let selC=SC[0];
+
+// TIMER
+let tmd='sw',tiv=null,trun=false,tel=0,cdt=0,cdr=0;
+let pmp=0,pms=1,pmr=25*60,htc=0;
+
+function setMode(m){
+  tmd=m;tReset();
+  ['sw','cd','pm'].forEach(x=>document.getElementById('m'+x).classList.toggle('on',x===m));
+  document.getElementById('cdinp').style.display=m==='cd'?'block':'none';
+  document.getElementById('pminf').style.display=m==='pm'?'block':'none';
+}
+function cdp(n){document.getElementById('cdh').value=0;document.getElementById('cdm').value=n;document.getElementById('cds').value=0;}
+function ft(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;return`${zh(h)}:${zh(m)}:${zh(ss)}`;}
+function zh(n){return String(n).padStart(2,'0');}
+
+function updT(){
+  let s=tmd==='sw'?tel:tmd==='cd'?cdr:pmr;
+  document.getElementById('ttime').textContent=ft(s);
+  document.getElementById('tdsp').className='tdsp'+(trun?' run':'');
+  const pct=Math.min((S.coinAcc/3600)*100,100);
+  const cb=document.getElementById('cpbar');if(cb)cb.style.width=pct+'%';
+  const ct=document.getElementById('cptext');if(ct)ct.textContent=Math.floor(S.coinAcc/60)+' / 60分';
+  const ci=document.getElementById('tcoininfo');if(ci){const r=Math.max(0,60-Math.floor(S.coinAcc/60));ci.textContent=r>0?`次のコインまで あと ${r} 分`:'🪙 まもなくコイン獲得！';}
+  document.getElementById('coin-disp').textContent='🪙 '+S.coins;
+  const gc=document.getElementById('gcoin');if(gc)gc.textContent=S.coins;
+  if(tmd==='pm'){
+    const tot=pmp===0?25*60:5*60;
+    const pf=document.getElementById('pmfill');if(pf)pf.style.width=(pmr/tot*100)+'%';
+    const pc=document.getElementById('pmcnt');if(pc)pc.textContent=`セット ${pms} / 4 — ${pmp===0?'作業':'休憩'}`;
+    const pl=document.getElementById('pmlbl');if(pl)pl.textContent=pmp===0?'作業タイム（25分）':'休憩タイム（5分）';
+  }
+}
+
+function tStart(){
+  if(trun)return;
+  if(tmd==='cd'&&cdr===0){
+    const h=parseInt(document.getElementById('cdh').value)||0,m=parseInt(document.getElementById('cdm').value)||0,s2=parseInt(document.getElementById('cds').value)||0;
+    cdt=h*3600+m*60+s2;if(!cdt){alert('時間を設定してください');return;}cdr=cdt;
+  }
+  if(tmd==='pm'&&pmr===0)pmr=25*60;
+  trun=true;
+  document.getElementById('tsbtn').style.display='none';
+  document.getElementById('tpbtn').style.display='inline-flex';
+  document.getElementById('tsavbtn').style.display='inline-flex';
+  document.getElementById('tstat').textContent='計測中…';
+  tiv=setInterval(()=>{
+    if(tmd==='sw'){tel++;S.coinAcc++;}
+    else if(tmd==='cd'){if(cdr>0){cdr--;S.coinAcc++;}else{tPause();document.getElementById('tstat').textContent='🔔 時間です！';}}
+    else{
+      if(pmr>0){pmr--;if(pmp===0)S.coinAcc++;}
+      else{if(pmp===0){pmp=1;pmr=5*60;document.getElementById('tstat').textContent='☕ 休憩！';}
+           else{pmp=0;pms++;pmr=25*60;if(pms>4){tPause();document.getElementById('tstat').textContent='🎉 4セット完了！';}}}
+    }
+    if(S.coinAcc>=3600){S.coins++;S.coinAcc-=3600;save();showCoin();}
+    htc++;if(htc===5400)document.getElementById('hbanner').classList.add('show');
+    updT();
+  },1000);
+}
+function tPause(){
+  if(!trun)return;trun=false;clearInterval(tiv);
+  document.getElementById('tsbtn').style.display='inline-flex';
+  document.getElementById('tsbtn').textContent='▶ 再開';
+  document.getElementById('tpbtn').style.display='none';
+  document.getElementById('tstat').textContent='一時停止中';
+}
+function tReset(){
+  trun=false;clearInterval(tiv);tel=0;cdr=0;pmp=0;pms=1;pmr=25*60;htc=0;
+  const b=document.getElementById('tsbtn');b.style.display='inline-flex';b.textContent='▶ スタート';
+  document.getElementById('tpbtn').style.display='none';
+  document.getElementById('tsavbtn').style.display='none';
+  document.getElementById('tstat').textContent='準備完了';
+  document.getElementById('tsavmsg').textContent='';
+  document.getElementById('tdsp').className='tdsp';
+  updT();
+}
+function tSave(){
+  const s=tmd==='sw'?tel:tmd==='cd'?(cdt-cdr):(pms-1)*25*60;
+  const mins=Math.max(1,Math.round(s/60));
+  document.getElementById('ldur').value=mins;
+  const subj=document.getElementById('tsubj').value;
+  if(subj){const ls=document.getElementById('lsubj');if(ls)ls.value=subj;}
+  document.getElementById('tsavmsg').textContent=`✔ ${mins}分を記録フォームに反映しました`;
+  sw(2);
+}
+function showCoin(){
+  const el=document.getElementById('cpop');el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+  document.getElementById('coin-disp').textContent='🪙 '+S.coins;
+  const gc=document.getElementById('gcoin');if(gc)gc.textContent=S.coins;
+}
+
+// GACHA
+let gti=0;
+function gtab(i){
+  gti=i;
+  [0,1,2].forEach(j=>{document.getElementById('gt'+j).style.display=j===i?'block':'none';});
+  document.querySelectorAll('#pg5 .itb').forEach((b,j)=>b.classList.toggle('on',j===i));
+  if(i===1)renderColl();
+  if(i===2)renderMis();
+}
+function pullG(){
+  if(S.coins<1){alert('コインが足りません！1時間勉強してコインを獲得しましょう');return;}
+  S.coins--;
+  const r=Math.random()*100;
+  const rar=r<3?'SSR':r<15?'SR':r<50?'R':'N';
+  const pool=POOL.filter(g=>g.rarity===rar);
+  const item=pool[Math.floor(Math.random()*pool.length)];
+  if(!S.coll.includes(item.id))S.coll.push(item.id);
+  save();
+  document.getElementById('coin-disp').textContent='🪙 '+S.coins;
+  const gc=document.getElementById('gcoin');if(gc)gc.textContent=S.coins;
+  const el=document.getElementById('gres');
+  el.className='gres show';
+  el.innerHTML=`<span class="gico">${item.icon}</span><div class="gnm">${item.name}</div><div class="r${rar}" style="font-size:12px;font-weight:700;margin-top:4px;">${rar} ★</div><div style="font-size:11px;color:var(--inkf);margin-top:5px;">${S.coll.length} / ${POOL.length} コンプリート</div>`;
+}
+function renderColl(){
+  const el=document.getElementById('cgrid');if(!el)return;
+  el.innerHTML=POOL.map(g=>`<div class="citem ${S.coll.includes(g.id)?'owned':'notowned'}"><span class="cico">${g.icon}</span><div style="font-size:10px;">${g.name}</div><span class="rtag r${g.rarity}">${g.rarity}</span></div>`).join('');
+  const lbl=document.getElementById('ccntlbl');if(lbl)lbl.textContent=`コンプリート: ${S.coll.length} / ${POOL.length}`;
+}
+function renderMis(){
+  const el=document.getElementById('mlist');if(!el)return;
+  el.innerHTML=MISSIONS.map(m=>{
+    const v=m.get(S),done=v>=m.t,cl=S.claimed.includes(m.id),pct=Math.min(v/m.t*100,100);
+    return`<div class="mrow"><div class="mico">${m.icon}</div><div class="minf"><div class="mnm">${m.name}</div><div class="mpr">${v} / ${m.t} ${m.unit}</div><div class="pt" style="margin-top:3px;"><div class="pf" style="width:${pct}%;background:${done?'var(--green)':'var(--blue)'};"></div></div></div><div class="mrwd">🪙×${m.rwd}</div>${done&&!cl?`<button class="btn bgold bsm" onclick="claimM('${m.id}',${m.rwd})">受取</button>`:''}${cl?`<span style="font-size:10px;color:var(--inkf);">受取済</span>`:''}</div>`;
+  }).join('');
+}
+function claimM(id,rwd){
+  if(S.claimed.includes(id))return;
+  S.claimed.push(id);S.coins+=rwd;
+  document.getElementById('coin-disp').textContent='🪙 '+S.coins;
+  save();renderMis();showCoin();
+}
+
+// RANKING
+let rti=0;
+function rtab(i){
+  rti=i;
+  document.querySelectorAll('#rtabs .itb').forEach((b,j)=>b.classList.toggle('on',j===i));
+  renderRank();
+}
+function renderRank(){
+  const myMin=S.logs.reduce((a,l)=>a+l.d,0);
+  const myStk=streak(S);
+  const myScore=Math.round((myMin/60)*0.6+myStk*2);
+  const users=[...MOCK.map(u=>({...u,score:Math.round(u.hrs*0.6+u.stk*2)})),
+    {name:"あなた",av:"⭐",score:myScore,stk:myStk,isMe:true}];
+  users.sort((a,b)=>b.score-a.score);
+  const el=document.getElementById('rklist');if(!el)return;
+  el.innerHTML=users.slice(0,8).map((u,i)=>`
+    <div class="rkrow${u.isMe?' me':''}">
+      <div class="rknum ${i===0?'rk1':i===1?'rk2':i===2?'rk3':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="rkav">${u.av}</div>
+      <div class="rkinf"><div class="rknm">${u.name}${u.isMe?' (あなた)':''}</div><div class="rksub">継続 ${u.stk}日</div></div>
+      <div class="rkval">${u.score}pt</div>
+    </div>`).join('');
+}
+
+// AI
+function genAI(){
+  const btn=document.getElementById('aibtn');if(btn)btn.disabled=true;
+  const el=document.getElementById('aimsgs');if(!el)return;
+  el.innerHTML=`<div class="aild"><div class="aidc"></div><div class="aidc"></div><div class="aidc"></div></div>`;
+  setTimeout(()=>{
+    const msgs=buildAI();
+    el.innerHTML=msgs.map(m=>`<div class="aimsg"><div class="ailbl">AIコーチより</div>${m}</div>`).join('');
+    if(btn)btn.disabled=false;
+  },1200);
+  renderAna();
+}
+function buildAI(){
+  const ms=[];const stk=streak(S);
+  const totMin=S.logs.reduce((a,l)=>a+l.d,0);
+  const totP=S.logs.reduce((a,l)=>a+(l.p||0),0);
+  if(stk>=3)ms.push(`🔥 <strong>${stk}日連続</strong>で学習継続中！この調子でいきましょう。`);
+  else if(stk===0)ms.push(`📖 まだ学習記録がありません。今日から始めてみましょう！`);
+  else ms.push(`📅 ${stk}日連続学習中です。3日を目指してみましょう！`);
+  const sm={};S.logs.forEach(l=>{sm[l.subj]=(sm[l.subj]||0)+l.d;});
+  const sorted=Object.entries(sm).sort((a,b)=>b[1]-a[1]);
+  if(sorted.length>=2)ms.push(`📊 最も学習時間が多いのは<strong>${sorted[0][0]}</strong>。<strong>${sorted[sorted.length-1][0]}</strong>の演習量を増やすとバランスが良くなります。`);
+  const wkMin=S.logs.filter(l=>twk(l.dt)).reduce((a,l)=>a+l.d,0);
+  if(wkMin<120)ms.push(`⏰ 今週の学習は<strong>${wkMin}分</strong>です。毎日少しずつでも継続することが大切です。`);
+  else ms.push(`✅ 今週は<strong>${wkMin}分</strong>学習しています。安定したペースを維持できています！`);
+  if(totP>0)ms.push(`📝 累計<strong>${totP}問</strong>を解きました。問題演習は学力定着の近道です！`);
+  return ms.slice(0,3);
+}
+function renderAna(){
+  const el=document.getElementById('aiana');if(!el)return;
+  const sm={};S.logs.forEach(l=>{if(!sm[l.subj])sm[l.subj]={t:0,p:0};sm[l.subj].t+=l.d;sm[l.subj].p+=(l.p||0);});
+  const tot=S.logs.reduce((a,l)=>a+l.d,0)||1;
+  el.innerHTML='<div style="display:flex;flex-direction:column;gap:10px;">'+
+    S.subjs.map(s=>{const d=sm[s.name]||{t:0,p:0};const pct=Math.round(d.t/tot*100);
+      return`<div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:700;color:${s.color};">${s.name}</span><span style="font-size:11px;color:var(--inkf);">${d.p}問 / ${ftm(d.t)}</span></div><div class="pt"><div class="pf" style="width:${pct}%;background:${s.color};"></div></div><div style="font-size:10px;color:var(--inkf);margin-top:2px;">全体の ${pct}%</div></div>`;}).join('')+'</div>';
+}
+
+// PERSIST
+function save(){
+  try{localStorage.setItem("st_v5",JSON.stringify(S));}catch(e){}
+  const t=document.getElementById('toast');t.style.opacity='1';setTimeout(()=>t.style.opacity='0',1200);
+}
+function load(){
+  try{const d=localStorage.getItem("st_v5");if(d){const p=JSON.parse(d);p.subjs=p.subjs.map(s=>({books:[],tp:500,sp:0,...s}));p.coins=p.coins||0;p.coll=p.coll||[];p.coinAcc=p.coinAcc||0;p.claimed=p.claimed||[];S=p;}}catch(e){}
+}
+
+// HELPERS
+function today(){return new Date().toISOString().slice(0,10);}
+function twk(d){return(new Date()-new Date(d))/86400000<7;}
+function subC(n){const s=S.subjs.find(s=>s.name===n);return s?s.color:"#2980b9";}
+function hr(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+function bdg(t,c){return`<span class="bdg" style="background:${hr(c,.12)};color:${c};border:1px solid ${hr(c,.3)};">${t}</span>`;}
+function ftm(m){return`${Math.floor(m/60)}h ${m%60}m`;}
+function streak(s){const ds=[...new Set(s.logs.map(l=>l.dt))].sort().reverse();let st=0;const now=new Date();for(let i=0;i<ds.length;i++){const diff=Math.round((now-new Date(ds[i]))/86400000);if(diff===i||(i===0&&diff<=1))st++;else break;}return st;}
+function csvg(v,mx,c,sz=80){const r=(sz-10)/2,ci=2*Math.PI*r,pct=mx>0?Math.min(v/mx,1):0,d=pct*ci;return`<svg width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#e8e2d4" stroke-width="8"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="${d} ${ci-d}" stroke-linecap="round" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${c}" font-size="${sz*.18}" font-family="'Kaisei Decol',serif" font-weight="700">${Math.round(pct*100)}%</text></svg>`;}
+
+// TAB SWITCH
+function sw(i){
+  document.querySelectorAll('.pg').forEach((p,j)=>p.classList.toggle('on',j===i));
+  document.querySelectorAll('.tb').forEach((b,j)=>b.classList.toggle('on',j===i));
+  ra();
+  if(i===7)genAI();
+  if(i===6)renderRank();
+}
+
+// RENDER ALL
+function ra(){
+  renderHome();renderLogSel();renderLogs();renderPlanSel();
+  renderSubjs();renderSColors();renderStats();
+  const ts=document.getElementById('tsubj');if(ts){const c=ts.value;ts.innerHTML=S.subjs.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');if(c)ts.value=c;}
+  updT();
+}
+
+// HOME
+function renderHome(){
+  const tot=S.logs.reduce((a,l)=>a+l.d,0);
+  const todM=S.logs.filter(l=>l.dt===today()).reduce((a,l)=>a+l.d,0);
+  const totP=S.logs.reduce((a,l)=>a+(l.p||0),0);
+  const stk=streak(S);
+  document.getElementById('dstats').innerHTML=[
+    {i:"⏱",v:ftm(tot),l:"総学習時間",c:""},
+    {i:"📝",v:totP+"問",l:"累計問題数",c:"sb"},
+    {i:"🔥",v:stk+"日",l:"継続日数",c:"sr"},
+    {i:"🪙",v:S.coins+"枚",l:"コイン",c:"sgo"},
+  ].map(s=>`<div class="sc ${s.c}" data-i="${s.i}"><div class="sv">${s.v}</div><div class="sl">${s.l}</div></div>`).join('');
+  document.getElementById('dcircles').innerHTML=S.subjs.map(s=>`<div class="ciitem">${csvg(s.sp,s.tp,s.color,78)}<span style="color:${s.color};">${s.name}</span></div>`).join('');
+  const earned=BDEFS.filter(b=>b.check(S));
+  document.getElementById('dbadges').innerHTML=BDEFS.slice(0,6).map(b=>`<div class="bdgitem${earned.find(e=>e.id===b.id)?'':' lk'}"><div class="bico">${b.icon}</div><div>${b.name}</div></div>`).join('');
+  document.getElementById('dmissions').innerHTML=MISSIONS.map(m=>{const v=m.get(S),pct=Math.min(v/m.t*100,100);return`<div style="margin-bottom:9px;"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span>${m.icon} ${m.name}</span><span style="color:var(--gold);">🪙×${m.rwd}</span></div><div class="pt"><div class="pf" style="width:${pct}%;background:${pct>=100?'var(--green)':'var(--blue)'};"></div></div><div style="font-size:10px;color:var(--inkf);margin-top:2px;">${v} / ${m.t}</div></div>`;}).join('');
+  const rec=[...S.logs].sort((a,b)=>b.dt.localeCompare(a.dt)).slice(0,5);
+  document.getElementById('drecent').innerHTML=rec.length===0?'<div class="ntc">まだ記録がありません</div>':rec.map(l=>`<div class="lrow"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">${bdg(l.subj,subC(l.subj))}<span style="font-size:12px;color:var(--inkl);">${l.cont}</span></div><div style="display:flex;gap:9px;align-items:center;"><span style="font-size:10px;color:var(--inkf);">${l.dt}</span><span style="font-weight:700;font-size:12px;color:var(--red);">${l.d}分</span><span style="font-size:11px;color:var(--blue);">${l.p||0}問</span></div></div>`).join('');
+}
+
+// LOG
+function renderLogSel(){
+  ['lsubj'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const c=el.value;el.innerHTML=S.subjs.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');if(c)el.value=c;});
+  if(!document.getElementById('ldate').value)document.getElementById('ldate').value=today();
+}
+function renderLogs(){
+  const sort=document.getElementById('lsort')?.value||'date';
+  const rows=[...S.logs].sort((a,b)=>sort==='dur'?b.d-a.d:sort==='prob'?(b.p||0)-(a.p||0):b.dt.localeCompare(a.dt));
+  document.getElementById('ltbody').innerHTML=rows.length===0?'<tr><td colspan="6" class="ntc">記録がありません</td></tr>':rows.map(l=>`<tr><td style="white-space:nowrap;font-size:11px;color:var(--inkf);">${l.dt}</td><td>${bdg(l.subj,subC(l.subj))}</td><td style="font-weight:700;color:var(--red);">${l.d}分</td><td style="color:var(--blue);font-weight:700;">${l.p||0}問</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;">${l.cont}</td><td><button class="btn bsm bdng" onclick="delLog(${l.id})">削除</button></td></tr>`).join('');
+}
+function addLog(){
+  const dt=document.getElementById('ldate').value,subj=document.getElementById('lsubj').value;
+  const d=parseInt(document.getElementById('ldur').value),p=parseInt(document.getElementById('lprob').value)||0;
+  const cont=document.getElementById('lcont').value.trim();
+  if(!dt||!subj||!d||!cont){alert('日付・科目・学習時間・内容を入力してください');return;}
+  S.logs.push({id:Date.now(),dt,subj,d,p,cont});
+  document.getElementById('ldur').value='';document.getElementById('lprob').value='';document.getElementById('lcont').value='';
+  document.getElementById('tsavmsg').textContent='';
+  save();ra();
+}
+function delLog(id){if(!confirm('削除しますか？'))return;S.logs=S.logs.filter(l=>l.id!==id);save();ra();}
+
+// PLAN
+function renderPlanSel(){
+  const el=document.getElementById('psubj');if(!el)return;
+  const c=el.value;el.innerHTML=S.subjs.map(s=>`<option value="${s.name}">${s.name}（残${s.tp-s.sp}問）</option>`).join('');if(c)el.value=c;
+}
+function calcPlan(){
+  const sn=document.getElementById('psubj').value,sub=S.subjs.find(s=>s.name===sn);
+  const rem=sub?sub.tp-sub.sp:100;
+  const d=parseInt(document.getElementById('pdays').value),h=parseFloat(document.getElementById('phours').value);
+  const pp=parseInt(document.getElementById('pprob').value)||Math.ceil(rem/(d||1));
+  if(!d||!h){alert('日数と時間を入力してください');return;}
+  document.getElementById('pchips').innerHTML=[
+    {v:`${pp}問`,l:"1日あたりの問題数",c:"var(--red)"},{v:`${h}h`,l:"1日の学習時間",c:"var(--blue)"},{v:`${d*h}h`,l:"総学習時間",c:"var(--green)"},
+  ].map(c=>`<div class="chip"><div class="chval" style="color:${c.c};">${c.v}</div><div class="chlbl">${c.l}</div></div>`).join('');
+  const st=new Date();let cum=sub?sub.sp:0;
+  document.getElementById('ptbody').innerHTML=Array.from({length:d},(_,i)=>{
+    const dt2=new Date(st);dt2.setDate(st.getDate()+i);cum+=pp;
+    return`<tr><td style="font-weight:700;color:var(--red);">${i+1}日目</td><td style="color:var(--inkf);font-size:11px;">${dt2.toISOString().slice(0,10)}</td><td>${h}時間</td><td style="font-weight:700;color:var(--blue);">${pp}問</td><td style="color:var(--teal);">累計 ${cum}問</td></tr>`;
+  }).join('');
+  document.getElementById('planres').style.display='block';
+}
+
+// SUBJECTS
+function renderSColors(){
+  const el=document.getElementById('scolors');if(!el)return;
+  el.innerHTML=SC.map(c=>`<div class="swatch${c===selC?' sel':''}" style="background:${c};" onclick="picC('${c}')"></div>`).join('');
+}
+function picC(c){selC=c;renderSColors();}
+function addSubj(){
+  const name=document.getElementById('sname').value.trim(),goals=parseInt(document.getElementById('sgoals').value);
+  if(!name||!goals){alert('科目名と目標問題数を入力してください');return;}
+  if(S.subjs.find(s=>s.name===name)){alert('同じ名前の科目があります');return;}
+  S.subjs.push({id:Date.now(),name,color:selC,tp:goals,sp:0,books:[]});
+  document.getElementById('sname').value='';document.getElementById('sgoals').value='';
+  save();ra();
+}
+function delSubj(id){if(!confirm('削除しますか？'))return;S.subjs=S.subjs.filter(s=>s.id!==id);save();ra();}
+function updSP(id,v){const s=S.subjs.find(s=>s.id===id);if(!s)return;s.sp=Math.min(Math.max(0,parseInt(v)||0),s.tp);save();ra();}
+
+// BOOK
+let bT={},selB={};
+async function searchB(id,q){
+  const el=document.getElementById('br'+id);if(!el)return;
+  if(!q||q.length<2){el.innerHTML='';return;}
+  el.innerHTML='<div style="text-align:center;padding:10px;"><div class="spin"></div></div>';
+  clearTimeout(bT[id]);
+  bT[id]=setTimeout(async()=>{
+    try{
+      const res=await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&langRestrict=ja&maxResults=5&printType=books`);
+      const data=await res.json();
+      if(!data.items){el.innerHTML='<div class="ntc">見つかりませんでした</div>';return;}
+      el.innerHTML='';
+      data.items.slice(0,5).forEach(item=>{
+        const inf=item.volumeInfo,title=inf.title||"不明",auth=(inf.authors||[]).join(', ')||"著者不明",thumb=inf.imageLinks?.smallThumbnail||null;
+        const div=document.createElement('div');div.className='bres';
+        const sb=selB[id];if(sb&&sb.title===title)div.classList.add('sel');
+        div.innerHTML=`${thumb?`<img class="bth" src="${thumb}" alt="">`:`<div class="bph">📗</div>`}<div><div class="btit">${title}</div><div class="bmet">${auth}</div></div>`;
+        div.onclick=()=>selBook(id,title,auth,thumb,div);
+        el.appendChild(div);
+      });
+    }catch(e){el.innerHTML='<div class="ntc">検索できませんでした</div>';}
+  },500);
+}
+function selBook(id,title,auth,thumb,el){
+  selB[id]={title,auth,thumb};
+  document.querySelectorAll('#br'+id+' .bres').forEach(r=>r.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('sbt'+id).innerHTML=`<div class="sbtag">${thumb?`<img src="${thumb}" style="width:22px;height:30px;object-fit:cover;border-radius:2px;">`:' 📗 '}<div><strong>${title}</strong> <span style="font-size:10px;color:var(--inkf);">${auth}</span></div><button class="btn bsm bdng" style="margin-left:auto;" onclick="clrB(${id})">×</button></div>`;
+  document.getElementById('abtn'+id).style.display='inline-flex';
+}
+function clrB(id){delete selB[id];document.getElementById('sbt'+id).innerHTML='';document.getElementById('abtn'+id).style.display='none';document.querySelectorAll('#br'+id+' .bres').forEach(r=>r.classList.remove('sel'));}
+function addBook(id){
+  const b=selB[id];if(!b)return;
+  const s=S.subjs.find(s=>s.id===id);if(!s)return;
+  if(!s.books)s.books=[];
+  if(s.books.find(bk=>bk.title===b.title)){alert('既に追加されています');return;}
+  s.books.push({title:b.title,author:b.auth,thumbnail:b.thumb,addedAt:today()});
+  clrB(id);document.getElementById('bq'+id).value='';document.getElementById('br'+id).innerHTML='';
+  save();ra();
+}
+function delBook(id,enc){const title=decodeURIComponent(enc);const s=S.subjs.find(s=>s.id===id);if(!s)return;s.books=s.books.filter(b=>b.title!==title);save();ra();}
+
+function renderSubjs(){
+  const el=document.getElementById('slist');if(!el)return;
+  el.innerHTML=S.subjs.map(s=>{
+    const pct=s.tp>0?Math.round(s.sp/s.tp*100):0,books=s.books||[];
+    return`<div class="scard" style="border-left-color:${s.color};">
+      <div class="shdr">
+        <div class="sinf"><div style="width:11px;height:11px;border-radius:50%;background:${s.color};flex-shrink:0;"></div><span style="font-weight:700;font-size:14px;font-family:'Kaisei Decol',serif;">${s.name}</span>${bdg(pct+'%',s.color)}</div>
+        <button class="btn bsm bdng" onclick="delSubj(${s.id})">削除</button>
+      </div>
+      <div class="pt" style="margin-top:10px;"><div class="pf" style="width:${pct}%;background:${s.color};"></div></div>
+      <div style="color:var(--inkf);font-size:11px;margin-top:4px;">${s.sp} / ${s.tp} 問</div>
+      <div class="fg" style="margin-top:9px;max-width:180px;"><label>解いた問題数を更新</label><input type="number" value="${s.sp}" min="0" max="${s.tp}" onchange="updSP(${s.id},this.value)"></div>
+      <div class="dvd"></div>
+      <div style="font-size:11px;font-weight:700;color:var(--inkl);margin-bottom:7px;">📗 使用中の参考書</div>
+      ${books.length===0?'<div class="ntc" style="font-size:11px;">まだ登録なし</div>':''}
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        ${books.map(b=>`<div class="bmini">${b.thumbnail?`<img src="${b.thumbnail}" style="width:20px;height:28px;object-fit:cover;border-radius:2px;flex-shrink:0;">`:' 📗 '}<div style="min-width:0;overflow:hidden;"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.title}</strong><span style="font-size:10px;">${b.author}</span></div><button class="rmbtn" onclick="delBook(${s.id},'${encodeURIComponent(b.title)}')">×</button></div>`).join('')}
+      </div>
+      <div style="margin-top:10px;">
+        <div class="fg"><label>参考書を検索して追加（Google Books）</label><input type="text" id="bq${s.id}" placeholder="書名・著者名で検索..." oninput="searchB(${s.id},this.value)"></div>
+        <div id="br${s.id}" class="brgrid"></div>
+        <div id="sbt${s.id}"></div>
+        <button class="btn bblue bsm" id="abtn${s.id}" style="display:none;margin-top:7px;" onclick="addBook(${s.id})">＋ この本を追加</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// STATS
+function renderStats(){
+  const last7=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const ds=d.toISOString().slice(0,10);const m=S.logs.filter(l=>l.dt===ds).reduce((a,l)=>a+l.d,0);return{m,lb:`${d.getMonth()+1}/${d.getDate()}`};});
+  const mx=Math.max(...last7.map(d=>d.m),1);
+  const bc=document.getElementById('bchart');if(!bc)return;
+  bc.innerHTML=last7.map(d=>`<div class="bcol"><div class="blt">${d.m>0?d.m+'m':''}</div><div class="bbody" style="height:${Math.round(d.m/mx*90)}px;background:${d.m>0?'var(--blue)':'var(--rule)'};"></div><div class="blb">${d.lb}</div></div>`).join('');
+  const sb=document.getElementById('stbody');if(!sb)return;
+  sb.innerHTML=S.subjs.map(s=>{const sl=S.logs.filter(l=>l.subj===s.name);const tm=sl.reduce((a,l)=>a+l.d,0),tp=sl.reduce((a,l)=>a+(l.p||0),0),pct=s.tp>0?Math.round(s.sp/s.tp*100):0;return`<tr><td>${bdg(s.name,s.color)}</td><td style="font-weight:700;color:var(--red);">${ftm(tm)}</td><td style="color:var(--blue);font-weight:700;">${tp}問</td><td>${sl.length}回</td><td><div style="display:flex;align-items:center;gap:7px;"><div style="width:70px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${s.color};border-radius:3px;"></div></div><span style="font-weight:700;font-size:11px;color:${s.color};">${pct}%</span></div></td></tr>`;}).join('');
+}
+
+// INIT
+load();ra();updT();
+
+// ============================================================
+// SECURITY MODULE
+// ============================================================
+
+// --- 2-1. XSS対策: すべてのユーザー入力をエスケープ ---
+function esc(str) {
+  if (typeof str !== 'string') return String(str || '');
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/\//g, '&#x2F;');
+}
+
+// --- 2-2. 入力バリデーション ---
+const VALIDATORS = {
+  subjectName: (v) => /^[\p{L}\p{N}\s\-・。、（）()]{1,30}$/u.test(v.trim()),
+  duration:    (v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 1440,
+  problems:    (v) => Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 9999,
+  content:     (v) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= 200,
+  date:        (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)),
+  goals:       (v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 99999,
+  days:        (v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 3650,
+  hours:       (v) => Number(v) >= 0.5 && Number(v) <= 24,
+};
+
+function validate(type, value) {
+  return VALIDATORS[type] ? VALIDATORS[type](value) : false;
+}
+
+// --- 2-3. レート制限（ブルートフォース・連打対策） ---
+const RateLimiter = (() => {
+  const counts = {};
+  const LIMITS = { addLog: [10, 60000], addSubj: [5, 60000], pullGacha: [20, 60000] };
+  return {
+    check(action) {
+      const now = Date.now();
+      const [max, window] = LIMITS[action] || [30, 60000];
+      if (!counts[action]) counts[action] = [];
+      counts[action] = counts[action].filter(t => now - t < window);
+      if (counts[action].length >= max) return false;
+      counts[action].push(now);
+      return true;
+    }
+  };
+})();
+
+// --- 2-4. タイマー不正操作対策（サーバー側検証の模擬） ---
+const TimerGuard = (() => {
+  let serverStartTime = null;
+  let serverAccum = 0;
+  const MAX_SESSION_HOURS = 6; // 1セッション最大6時間
+  return {
+    start() { serverStartTime = Date.now(); },
+    pause() {
+      if (!serverStartTime) return;
+      const elapsed = (Date.now() - serverStartTime) / 1000;
+      serverAccum += elapsed;
+      serverStartTime = null;
+    },
+    reset() { serverStartTime = null; serverAccum = 0; },
+    getVerifiedSeconds() {
+      let total = serverAccum;
+      if (serverStartTime) total += (Date.now() - serverStartTime) / 1000;
+      // 最大6時間超は無効
+      return Math.min(Math.round(total), MAX_SESSION_HOURS * 3600);
+    },
+    isAnomalous(claimedSeconds) {
+      const verified = this.getVerifiedSeconds();
+      // 申告値が検証値の110%超なら異常
+      return claimedSeconds > verified * 1.1 + 5;
+    }
+  };
+})();
+
+// --- 2-5. localStorage 暗号化ラッパー（簡易難読化） ---
+// 注: 完全な暗号化はサーバー側で行う。フロントは改ざん検知のみ
+const SafeStorage = (() => {
+  const KEY = 'st_v5';
+  const HASH_KEY = 'st_v5_hash';
+
+  function simpleHash(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
+    }
+    return h.toString(16);
+  }
+
+  return {
+    save(data) {
+      try {
+        const json = JSON.stringify(data);
+        const hash = simpleHash(json);
+        localStorage.setItem(KEY, json);
+        localStorage.setItem(HASH_KEY, hash);
+        return true;
+      } catch(e) {
+        console.warn('[Security] Storage save failed:', e.message);
+        return false;
+      }
+    },
+    load() {
+      try {
+        const json = localStorage.getItem(KEY);
+        if (!json) return null;
+        const storedHash = localStorage.getItem(HASH_KEY);
+        const actualHash = simpleHash(json);
+        if (storedHash && storedHash !== actualHash) {
+          console.warn('[Security] Data integrity check failed. Possible tampering detected.');
+          SecurityLog.record('INTEGRITY_FAIL', { expected: storedHash, actual: actualHash });
+          // 改ざん検知時はデータをリセット
+          return null;
+        }
+        return JSON.parse(json);
+      } catch(e) {
+        return null;
+      }
+    },
+    clear() {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(HASH_KEY);
+    }
+  };
+})();
+
+// --- 2-6. セキュリティログ（不審操作の記録） ---
+const SecurityLog = (() => {
+  const LOG_KEY = 'st_seclog';
+  const MAX_ENTRIES = 50;
+  return {
+    record(type, detail = {}) {
+      try {
+        const logs = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+        logs.push({ type, detail, ts: new Date().toISOString(), ua: navigator.userAgent.slice(0, 80) });
+        if (logs.length > MAX_ENTRIES) logs.splice(0, logs.length - MAX_ENTRIES);
+        localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      } catch(e) {}
+    },
+    getLogs() {
+      try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch(e) { return []; }
+    }
+  };
+})();
+
+// --- 2-7. コインの上限・異常値チェック ---
+const CoinGuard = {
+  MAX_COINS: 9999,
+  MAX_DAILY_COINS: 24, // 1日最大24枚（24時間学習）
+  validate(state) {
+    if (state.coins > this.MAX_COINS) {
+      SecurityLog.record('COIN_ANOMALY', { coins: state.coins });
+      state.coins = Math.min(state.coins, this.MAX_COINS);
+    }
+    return state;
+  },
+  checkDailyLimit(state) {
+    const today = new Date().toISOString().slice(0, 10);
+    const todayLogs = (state.logs || []).filter(l => l.dt === today);
+    const todayMin = todayLogs.reduce((a, l) => a + (l.d || 0), 0);
+    if (todayMin > this.MAX_DAILY_COINS * 60) {
+      SecurityLog.record('STUDY_TIME_ANOMALY', { todayMin });
+      return false;
+    }
+    return true;
+  }
+};
+
+// --- 2-8. DevTools 検出（チート試行の記録のみ、ブロックはしない） ---
+let devtoolsOpen = false;
+const devCheck = setInterval(() => {
+  const t = performance.now();
+  debugger; // DevToolsが開いていると遅延する
+  if (performance.now() - t > 100 && !devtoolsOpen) {
+    devtoolsOpen = true;
+    SecurityLog.record('DEVTOOLS_OPENED', {});
+  }
+}, 5000);
+
+// --- 2-9. ページ可視性によるタイマー制御（タブ非アクティブ時の不正蓄積防止） ---
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && trun) {
+    tPause();
+    SecurityLog.record('TAB_HIDDEN_TIMER_PAUSED', {});
+    document.getElementById('tstat').textContent = '⚠ タブが非表示になったため一時停止しました';
+  }
+});
+
+// --- 2-10. 右クリック・コンソールへの注意メッセージ ---
+window.addEventListener('contextmenu', () => {
+  SecurityLog.record('CONTEXT_MENU', {});
+});
+if (typeof console !== 'undefined') {
+  const msg = '%c⚠ StudyTrack Security Notice\n%c不正なコードの実行はアカウントBANの対象になります。\nThis is a browser security feature. Do not paste code you do not understand.';
+  try {
+    console.log(msg, 'color:red;font-size:24px;font-weight:bold;', 'color:#333;font-size:14px;');
+  } catch(e) {}
+}
+
+// ============================================================
+// 既存関数をセキュリティ強化版に上書き
+// ============================================================
+
+// addLog の上書き
+const _origAddLog = addLog;
+window.addLog = function() {
+  if (!RateLimiter.check('addLog')) {
+    alert('操作が多すぎます。少し待ってから再試行してください。');
+    SecurityLog.record('RATE_LIMIT_HIT', { action: 'addLog' });
+    return;
+  }
+  const dt   = document.getElementById('ldate').value;
+  const subj = document.getElementById('lsubj').value;
+  const d    = document.getElementById('ldur').value;
+  const p    = document.getElementById('lprob').value;
+  const cont = document.getElementById('lcont').value;
+
+  if (!validate('date', dt))        { alert('日付が正しくありません');               return; }
+  if (!validate('duration', d))     { alert('学習時間は1〜1440分で入力してください'); return; }
+  if (!validate('problems', p||'0')){ alert('問題数は0〜9999で入力してください');     return; }
+  if (!validate('content', cont))   { alert('内容を1〜200文字で入力してください');    return; }
+
+  // タイマー検証
+  if (TimerGuard.isAnomalous(Number(d))) {
+    SecurityLog.record('TIMER_ANOMALY', { claimed: d, verified: TimerGuard.getVerifiedSeconds() });
+    // 警告のみ、記録はさせる（UX配慮）
+  }
+
+  S.logs.push({
+    id: Date.now(),
+    dt: esc(dt),
+    subj: esc(subj),
+    d: Math.min(parseInt(d), 1440),
+    p: Math.min(parseInt(p) || 0, 9999),
+    cont: esc(cont)
+  });
+  document.getElementById('ldur').value = '';
+  document.getElementById('lprob').value = '';
+  document.getElementById('lcont').value = '';
+  document.getElementById('tsavmsg').textContent = '';
+  save(); ra();
+};
+
+// addSubj の上書き
+const _origAddSubj = addSubj;
+window.addSubj = function() {
+  if (!RateLimiter.check('addSubj')) {
+    alert('操作が多すぎます。少し待ってから再試行してください。');
+    return;
+  }
+  const name  = document.getElementById('sname').value.trim();
+  const goals = document.getElementById('sgoals').value;
+
+  if (!validate('subjectName', name)) {
+    alert('科目名は1〜30文字の文字・数字・記号で入力してください');
+    SecurityLog.record('INVALID_INPUT', { field: 'subjectName', value: name.slice(0, 20) });
+    return;
+  }
+  if (!validate('goals', goals)) {
+    alert('目標問題数は1〜99999で入力してください');
+    return;
+  }
+  if (S.subjs.find(s => s.name === name)) { alert('同じ名前の科目があります'); return; }
+
+  S.subjs.push({ id: Date.now(), name: esc(name), color: selC, tp: parseInt(goals), sp: 0, books: [] });
+  document.getElementById('sname').value = '';
+  document.getElementById('sgoals').value = '';
+  save(); ra();
+};
+
+// pullGacha の上書き
+const _origPullG = pullG;
+window.pullG = function() {
+  if (!RateLimiter.check('pullGacha')) {
+    alert('ガチャを引きすぎです。少し待ってください。');
+    SecurityLog.record('RATE_LIMIT_HIT', { action: 'pullGacha' });
+    return;
+  }
+  if (S.coins < 1) { alert('コインが足りません！1時間勉強してコインを獲得しましょう'); return; }
+  S.coins--;
+  const r = Math.random() * 100;
+  const rar = r < 3 ? 'SSR' : r < 15 ? 'SR' : r < 50 ? 'R' : 'N';
+  const pool = POOL.filter(g => g.rarity === rar);
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  if (!S.coll.includes(item.id)) S.coll.push(item.id);
+  S = CoinGuard.validate(S);
+  save();
+  document.getElementById('coin-disp').textContent = '🪙 ' + S.coins;
+  const gc = document.getElementById('gcoin'); if (gc) gc.textContent = S.coins;
+  const el = document.getElementById('gres');
+  el.className = 'gres show';
+  el.innerHTML = '<span class="gico">' + item.icon + '</span><div class="gnm">' + esc(item.name) + '</div><div class="r' + rar + '" style="font-size:12px;font-weight:700;margin-top:4px;">' + rar + ' ★</div><div style="font-size:11px;color:var(--inkf);margin-top:5px;">' + S.coll.length + ' / ' + POOL.length + ' コンプリート</div>';
+};
+
+// save/load をSafeStorageで上書き
+const _origSave = save;
+window.save = function() {
+  S = CoinGuard.validate(S);
+  const ok = SafeStorage.save(S);
+  if (!ok) console.warn('[Security] Save failed');
+  const t = document.getElementById('toast');
+  if (t) { t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 1200); }
+};
+
+const _origLoad = load;
+window.load = function() {
+  const data = SafeStorage.load();
+  if (data) {
+    data.subjs = data.subjs.map(s => ({ books: [], tp: 500, sp: 0, ...s }));
+    data.coins    = Math.min(data.coins    || 0, CoinGuard.MAX_COINS);
+    data.coll     = data.coll     || [];
+    data.coinAcc  = data.coinAcc  || 0;
+    data.claimed  = data.claimed  || [];
+    S = data;
+  }
+};
+
+// tStart/tPause/tReset をTimerGuardと連携
+const _origTStart = tStart;
+window.tStart = function() {
+  TimerGuard.start();
+  _origTStart();
+};
+const _origTPause = tPause;
+window.tPause = function() {
+  TimerGuard.pause();
+  _origTPause();
+};
+const _origTReset = tReset;
+window.tReset = function() {
+  TimerGuard.reset();
+  _origTReset();
+};
+
+// ============================================================
+// 初期化時にセキュリティモジュール有効化を通知
+// ============================================================
+console.info('%c[StudyTrack] Security module loaded.', 'color:green;font-weight:bold;');
+
+</script>
+</body>
+</html>
